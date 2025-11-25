@@ -344,8 +344,7 @@
 
      checkBox.checked = false;
      setItemToStorage("asap", 0);
-     document.querySelector(".checkbox").classList.remove("is--selected",
-       "w--redirected-checked");
+        document.querySelector(".checkbox-bastien").classList.remove("is--selected", "w--redirected-checked");
 
      const selectedDate = new Date(value.split("-").reverse().join("-"));
      if (!(selectedDate instanceof Date) || isNaN(selectedDate)) {
@@ -1067,3 +1066,39 @@
      });
    };
  }
+
+ // --- FIX CHECKBOX : Relier le design Bastien à la vraie checkbox ---
+document.addEventListener("DOMContentLoaded", function() {
+    
+    const visualCheckbox = document.querySelector(".checkbox-bastien");
+    const realCheckbox = document.getElementById("checkbox");
+
+    if (visualCheckbox && realCheckbox) {
+        
+        // 1. Au clic sur ton design...
+        visualCheckbox.addEventListener("click", function(e) {
+            // On empêche le double-clic si jamais ils sont encore liés
+            e.preventDefault(); 
+            
+            // On inverse l'état de la vraie case (Coché <-> Pas coché)
+            realCheckbox.checked = !realCheckbox.checked;
+            
+            // On force le script de calcul à se lancer (simulation de l'événement "change")
+            realCheckbox.dispatchEvent(new Event('change'));
+            
+            // On gère l'aspect visuel (Le petit carré bleu)
+            if (realCheckbox.checked) {
+                visualCheckbox.classList.add("w--redirected-checked");
+            } else {
+                visualCheckbox.classList.remove("w--redirected-checked");
+            }
+        });
+
+        // 2. Sécurité : Si le script décoche la case (ex: changement de date), on met à jour le visuel
+        realCheckbox.addEventListener("change", function() {
+            if (!this.checked) {
+                visualCheckbox.classList.remove("w--redirected-checked");
+            }
+        });
+    }
+});
